@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predict Employee Attrition - HR Analytics</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body { 
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            transition: background 0.3s ease;
+        }
+
+        body.dark-mode {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+
+        body.dark-mode .header {
+            background: linear-gradient(135deg, #0f3460 0%, #16213e 100%);
+        }
+
+        body.dark-mode .card,
+        body.dark-mode .result-card,
+        body.dark-mode .info-box {
+            background: #1e1e2e;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode h2, body.dark-mode h3 {
+            color: #e0e0e0;
+        }
+
+        body.dark-mode label {
+            color: #b0b0b0;
+        }
+
+        body.dark-mode input,
+        body.dark-mode select {
+            background: #2a2a3e;
+            border-color: #3a3a4e;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode input:focus,
+        body.dark-mode select:focus {
+            background: #2a2a3e;
+            border-color: #667eea;
+        }
+
+        body.dark-mode .recommendation {
+            background: #2a2a3e;
+        }
+
+        body.dark-mode .info-box {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2a2a4e 100%);
+            border-color: rgba(100, 181, 246, 0.2);
+        }
+
+        body.dark-mode .info-box h3 {
+            color: #64b5f6;
+        }
+
+        body.dark-mode .info-box p {
+            color: #90caf9;
+        }
+
+        body.dark-mode .form-section {
+            background: #252538;
+            border-color: #3a3a4e;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .header-content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+        
+        .header h1 { 
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: -0.025em;
+            margin: 0;
+        }
+        
+        .back-link { 
+            color: white; 
+            text-decoration: none;
+            padding: 10px 18px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            font-size: 14px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .back-link:hover { 
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .dark-mode-toggle {
+            padding: 10px 18px;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(10px);
+            margin-left: 10px;
+        }
+
+        .dark-mode-toggle:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+        
+        .container { 
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 0 30px;
+        }
+        
+        .card { 
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+        
+        .card h2 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .card .subtitle {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .form-section h3 {
+            color: #667eea;
+            font-size: 16px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .form-grid { 
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+        
+        .form-group { margin-bottom: 0; }
+        .form-group.full-width { grid-column: 1 / -1; }
+        
+        label { 
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        label .required {
+            color: #f44336;
+        }
+        
+        input, select { 
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            background: white;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+        
+        .btn { 
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:hover { 
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+        
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .result-card {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            text-align: center;
+            display: none;
+            animation: slideUp 0.5s ease-out;
+        }
+        
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .result-card.show { display: block; }
+        
+        .risk-score {
+            font-size: 72px;
+            font-weight: 700;
+            margin: 20px 0;
+        }
+        
+        .risk-high { color: #f44336; }
+        .risk-medium { color: #ff9800; }
+        .risk-low { color: #4caf50; }
+        
+        .risk-label {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+        
+        .risk-description {
+            color: #666;
+            font-size: 16px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        .recommendation {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 25px;
+            text-align: left;
+        }
+        
+        .recommendation h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+        
+        .recommendation ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .recommendation li {
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+            color: #555;
+        }
+        
+        .recommendation li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #4caf50;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .loading.show { display: block; }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .info-box {
+            background: linear-gradient(135deg, #e3f2fd 0%, #e8eaf6 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(21, 101, 192, 0.1);
+        }
+        
+        .info-box h3 {
+            color: #0d47a1;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .info-box p {
+            color: #1565c0;
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 0;
+        }
+        
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <h1>Employee Attrition Predictor</h1>
+            <div>
+                <a href="{% url 'dashboard' %}" class="back-link">← Dashboard</a>
+                <button class="dark-mode-toggle" onclick="toggleDarkMode()">Dark Mode</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="info-box">
+            <h3>ML-Powered Prediction System</h3>
+            <p>Our model analyzes 12 critical factors across 5 categories (Compensation, Experience, Satisfaction, Demographics, Work Environment) from 1,480 employee records to predict attrition risk with 85%+ accuracy.</p>
+        </div>
+
+        <div class="card">
+            <h2>Employee Assessment Form</h2>
+            <p class="subtitle">Provide key employee information below. All fields are required for accurate prediction.</p>
+
+            <form id="predictionForm">
+                <!-- Compensation (29.8% importance) -->
+                <div class="form-section">
+                    <h3>Compensation & Benefits</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Monthly Income (₹) <span class="required">*</span></label>
+                            <input type="number" name="MonthlyIncome" min="1000" max="20000" required placeholder="e.g., 5000">
+                        </div>
+                        <div class="form-group">
+                            <label>Daily Rate (₹) <span class="required">*</span></label>
+                            <input type="number" name="DailyRate" min="100" max="1500" required placeholder="e.g., 800">
+                        </div>
+                        <div class="form-group">
+                            <label>Monthly Rate (₹) <span class="required">*</span></label>
+                            <input type="number" name="MonthlyRate" min="2000" max="30000" required placeholder="e.g., 15000">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Experience (21.4% importance) -->
+                <div class="form-section">
+                    <h3>Work Experience</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Total Working Years <span class="required">*</span></label>
+                            <input type="number" name="TotalWorkingYears" min="0" max="40" required placeholder="e.g., 10">
+                        </div>
+                        <div class="form-group">
+                            <label>Years at Company <span class="required">*</span></label>
+                            <input type="number" name="YearsAtCompany" min="0" max="40" required placeholder="e.g., 5">
+                        </div>
+                        <div class="form-group">
+                            <label>Years With Current Manager <span class="required">*</span></label>
+                            <input type="number" name="YearsWithCurrManager" min="0" max="20" step="0.1" required placeholder="e.g., 4">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Satisfaction (13.1% importance) -->
+                <div class="form-section">
+                    <h3>Job Satisfaction</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Environment Satisfaction (1-4) <span class="required">*</span></label>
+                            <select name="EnvironmentSatisfaction" required>
+                                <option value="">Select Level</option>
+                                <option value="1">1 - Low</option>
+                                <option value="2">2 - Medium</option>
+                                <option value="3">3 - High</option>
+                                <option value="4">4 - Very High</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Job Involvement (1-4) <span class="required">*</span></label>
+                            <select name="JobInvolvement" required>
+                                <option value="">Select Level</option>
+                                <option value="1">1 - Low</option>
+                                <option value="2">2 - Medium</option>
+                                <option value="3">3 - High</option>
+                                <option value="4">4 - Very High</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Demographics (13.5% importance) -->
+                <div class="form-section">
+                    <h3>Demographics</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Age <span class="required">*</span></label>
+                            <input type="number" name="Age" min="18" max="70" required placeholder="e.g., 35">
+                        </div>
+                        <div class="form-group">
+                            <label>Marital Status <span class="required">*</span></label>
+                            <select name="MaritalStatus" required>
+                                <option value="">Select Status</option>
+                                <option value="Single">Single</option>
+                                <option value="Married">Married</option>
+                                <option value="Divorced">Divorced</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Work Environment (22.3% importance) -->
+                <div class="form-section">
+                    <h3>Work Environment</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Over Time <span class="required">*</span></label>
+                            <select name="OverTime" required>
+                                <option value="">Select Option</option>
+                                <option value="Yes">Yes</option>
+                                <option value="No">No</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Distance From Home (km) <span class="required">*</span></label>
+                            <input type="number" name="DistanceFromHome" min="0" max="50" required placeholder="e.g., 10">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn" id="submitBtn">
+                    Predict Attrition Risk
+                </button>
+            </form>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Analyzing employee data with ML model...</p>
+        </div>
+
+        <div class="result-card" id="resultCard">
+            <h2>Prediction Result</h2>
+            <div class="risk-score" id="riskScore">0%</div>
+            <div class="risk-label" id="riskLabel">Risk Level</div>
+            <p class="risk-description" id="riskDescription"></p>
+            
+            <div class="recommendation">
+                <h3>Actionable Recommendations</h3>
+                <ul id="recommendations"></ul>
+            </div>
+            
+            <button class="btn" onclick="location.reload()">Make Another Prediction</button>
+        </div>
+    </div>
+
+    <script>
+        // Dark Mode Toggle
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('darkMode', isDark);
+            document.querySelector('.dark-mode-toggle').textContent = isDark ? 'Light Mode' : 'Dark Mode';
+        }
+
+        // Load dark mode preference
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.body.classList.add('dark-mode');
+            document.querySelector('.dark-mode-toggle').textContent = 'Light Mode';
+        }
+
+        // Form submission
+        document.getElementById('predictionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const data = {};
+            formData.forEach((value, key) => {
+                data[key] = parseFloat(value) || value;
+            });
+            
+            // Show loading
+            document.getElementById('loading').classList.add('show');
+            document.getElementById('submitBtn').disabled = true;
+            
+            try {
+                const response = await fetch('{% url "predict" %}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': '{{ csrf_token }}'
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                // Hide loading
+                document.getElementById('loading').classList.remove('show');
+                
+                if (result.success) {
+                    displayResult(result);
+                } else {
+                    alert('Error: ' + result.error);
+                    document.getElementById('submitBtn').disabled = false;
+                }
+            } catch (error) {
+                document.getElementById('loading').classList.remove('show');
+                alert('Error making prediction. Please try again.');
+                document.getElementById('submitBtn').disabled = false;
+            }
+        });
+        
+        function displayResult(result) {
+            const risk = result.attrition_risk;
+            const riskPercent = (risk * 100).toFixed(1);
+            
+            document.getElementById('riskScore').textContent = riskPercent + '%';
+            
+            let riskClass, riskLabel, description, recommendations;
+            
+            if (risk > 0.6) {
+                riskClass = 'risk-high';
+                riskLabel = '🔴 High Risk';
+                description = 'This employee has a high probability of leaving. Immediate action recommended.';
+                recommendations = [
+                    'Schedule one-on-one meeting to understand concerns',
+                    'Review compensation and benefits package',
+                    'Discuss career development opportunities',
+                    'Improve work-life balance initiatives',
+                    'Consider role adjustment or promotion'
+                ];
+            } else if (risk > 0.3) {
+                riskClass = 'risk-medium';
+                riskLabel = '🟡 Medium Risk';
+                description = 'This employee shows moderate attrition risk. Proactive engagement advised.';
+                recommendations = [
+                    'Regular check-ins with manager',
+                    'Provide skill development opportunities',
+                    'Recognize and reward contributions',
+                    'Ensure competitive compensation',
+                    'Foster team collaboration'
+                ];
+            } else {
+                riskClass = 'risk-low';
+                riskLabel = '🟢 Low Risk';
+                description = 'This employee is likely to stay. Continue current engagement practices.';
+                recommendations = [
+                    'Maintain current satisfaction levels',
+                    'Provide growth opportunities',
+                    'Continue recognition programs',
+                    'Encourage mentorship roles',
+                    'Keep communication channels open'
+                ];
+            }
+            
+            document.getElementById('riskScore').className = 'risk-score ' + riskClass;
+            document.getElementById('riskLabel').textContent = riskLabel;
+            document.getElementById('riskDescription').textContent = description;
+            
+            const recList = document.getElementById('recommendations');
+            recList.innerHTML = '';
+            recommendations.forEach(rec => {
+                const li = document.createElement('li');
+                li.textContent = rec;
+                recList.appendChild(li);
+            });
+            
+            document.getElementById('resultCard').classList.add('show');
+            document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

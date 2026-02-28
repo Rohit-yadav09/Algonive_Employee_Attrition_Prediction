@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Key Retention Factors - HR Analytics</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            transition: background 0.3s ease;
+        }
+
+        body.dark-mode {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+
+        body.dark-mode .header {
+            background: linear-gradient(135deg, #0f3460 0%, #16213e 100%);
+        }
+
+        body.dark-mode .card {
+            background: #1e1e2e;
+            color: #e0e0e0;
+        }
+
+        body.dark-mode h2,
+        body.dark-mode h3 {
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .factor-card {
+            background: #2a2a3e;
+        }
+
+        body.dark-mode .stat-box {
+            background: #2a2a3e;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: -0.025em;
+            margin: 0;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .nav-btn {
+            padding: 10px 18px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            font-weight: 500;
+            font-size: 14px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .dark-mode-toggle {
+            padding: 10px 18px;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .dark-mode-toggle:hover {
+            background: rgba(255, 255, 255, 0.25);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 30px auto;
+            padding: 0 30px;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .page-header h2 {
+            font-size: 36px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        body.dark-mode .page-header h2 {
+            color: #e0e0e0;
+        }
+
+        .page-header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        body.dark-mode .page-header p {
+            color: #b0b0b0;
+        }
+
+        .card {
+            background: white;
+            padding: 35px;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+        }
+
+        .card h3 {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 22px;
+            font-weight: 600;
+        }
+
+        .factors-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .factor-card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s;
+        }
+
+        .factor-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .factor-rank {
+            font-size: 14px;
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .factor-name {
+            font-size: 20px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        body.dark-mode .factor-name {
+            color: #e0e0e0;
+        }
+
+        .factor-importance {
+            font-size: 32px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .factor-description {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        body.dark-mode .factor-description {
+            color: #b0b0b0;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .stat-box {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        body.dark-mode .stat-label {
+            color: #b0b0b0;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 350px;
+            margin-top: 20px;
+        }
+
+        .recommendations {
+            background: linear-gradient(135deg, #e3f2fd 0%, #e8eaf6 100%);
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 30px;
+        }
+
+        body.dark-mode .recommendations {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2a2a4e 100%);
+        }
+
+        .recommendations h4 {
+            color: #0d47a1;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        body.dark-mode .recommendations h4 {
+            color: #64b5f6;
+        }
+
+        .recommendations ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .recommendations li {
+            padding: 10px 0;
+            padding-left: 30px;
+            position: relative;
+            color: #1565c0;
+        }
+
+        body.dark-mode .recommendations li {
+            color: #90caf9;
+        }
+
+        .recommendations li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #4caf50;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        @media (max-width: 768px) {
+            .factors-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div class="header-content">
+            <h1>Key Retention Factors - HR Analytics</h1>
+            <div class="nav-links">
+                <a href="{% url 'dashboard' %}" class="nav-btn">Dashboard</a>
+                <a href="{% url 'analytics' %}" class="nav-btn">Analytics</a>
+                <a href="{% url 'predict' %}" class="nav-btn">Predict</a>
+                <button class="dark-mode-toggle" onclick="toggleDarkMode()">Dark Mode</button>
+                <a href="{% url 'logout' %}" class="nav-btn">Logout</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="page-header">
+            <h2>Employee Retention Analysis</h2>
+            <p>Based on Machine Learning analysis of {{ total_employees }} employees</p>
+        </div>
+
+        <div class="card">
+            <h3>Top 6 Critical Factors (Ranked by ML Model)</h3>
+            <div class="factors-grid">
+                {% for feature, importance in feature_importance %}
+                {% if forloop.counter <= 6 %} <div class="factor-card">
+                    <div class="factor-rank">Rank #{{ forloop.counter }}</div>
+                    <div class="factor-name">{{ feature }}</div>
+                    <div class="factor-importance">{{ importance|floatformat:1 }}%</div>
+                    <div class="factor-description">
+                        {% if 'Satisfaction' in feature %}
+                        Higher satisfaction scores strongly correlate with lower attrition risk. Employees with
+                        satisfaction below 2.0 show 100% attrition.
+                        {% elif 'Income' in feature %}
+                        Compensation is a critical factor. Low income (<₹3000) shows 82% attrition vs 0% for high income
+                            (>₹10000).
+                            {% elif 'Years' in feature %}
+                            First 2 years are critical with 90% attrition risk. Risk drops to 3.8% after 5 years.
+                            {% elif 'Age' in feature %}
+                            Young employees (<30) show 87% attrition vs 3.4% for senior employees (40+). {%
+                                elif 'Balance' in feature %} Poor work-life balance (score 1-2) leads to 67-100%
+                                attrition risk. {% elif 'Environment' in feature %} Workplace environment satisfaction
+                                below 2 shows 95% attrition risk. {% endif %} </div>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Income Impact Analysis</h3>
+            <div class="stats-row">
+                {% for income in income_analysis %}
+                <div class="stat-box">
+                    {% widthratio income.avg_risk 1 100 as risk_pct %}
+                    <div class="stat-value">{{ risk_pct|floatformat:1 }}%</div>
+                    <div class="stat-label">{{ income.range }}</div>
+                    <div class="stat-label">{{ income.count }} employees</div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="chart-container">
+                <canvas id="incomeChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Tenure Impact Analysis</h3>
+            <div class="stats-row">
+                {% for tenure in tenure_analysis %}
+                <div class="stat-box">
+                    {% widthratio tenure.avg_risk 1 100 as risk_pct %}
+                    <div class="stat-value">{{ risk_pct|floatformat:1 }}%</div>
+                    <div class="stat-label">{{ tenure.range }}</div>
+                    <div class="stat-label">{{ tenure.count }} employees</div>
+                </div>
+                {% endfor %}
+            </div>
+            <div class="chart-container">
+                <canvas id="tenureChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Department Retention Analysis</h3>
+            <div class="chart-container">
+                <canvas id="deptChart"></canvas>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Actionable Recommendations</h3>
+            {% if immediate_actions %}
+            <div class="recommendations">
+                <h4>Immediate Actions (High Impact)</h4>
+                <ul>
+                    {% for action in immediate_actions %}
+                    <li>{{ action }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            {% if strategic_initiatives %}
+            <div class="recommendations" style="margin-top: 20px;">
+                <h4>Strategic Initiatives (Long-term)</h4>
+                <ul>
+                    {% for initiative in strategic_initiatives %}
+                    <li>{{ initiative }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        // Dark Mode Toggle
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+            localStorage.setItem('darkMode', isDark);
+            document.querySelector('.dark-mode-toggle').textContent = isDark ? 'Light Mode' : 'Dark Mode';
+        }
+
+        // Load dark mode preference
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.body.classList.add('dark-mode');
+            document.querySelector('.dark-mode-toggle').textContent = 'Light Mode';
+        }
+
+        // Income Chart
+        const incomeData = {{ income_analysis_json| safe }};
+        if (incomeData && incomeData.length > 0) {
+            new Chart(document.getElementById('incomeChart'), {
+                type: 'bar',
+                data: {
+                    labels: incomeData.map(d => d.range),
+                    datasets: [{
+                        label: 'Attrition Risk',
+                        data: incomeData.map(d => d.avg_risk * 100),
+                        backgroundColor: 'rgba(102, 126, 234, 0.8)',
+                        borderColor: 'rgba(102, 126, 234, 1)',
+                        borderWidth: 2,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function (value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    return 'Risk: ' + context.parsed.y.toFixed(1) + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Tenure Chart
+        const tenureData = {{ tenure_analysis_json| safe }};
+        if (tenureData && tenureData.length > 0) {
+            new Chart(document.getElementById('tenureChart'), {
+                type: 'line',
+                data: {
+                    labels: tenureData.map(d => d.range),
+                    datasets: [{
+                        label: 'Attrition Risk',
+                        data: tenureData.map(d => d.avg_risk * 100),
+                        backgroundColor: 'rgba(118, 75, 162, 0.2)',
+                        borderColor: 'rgba(118, 75, 162, 1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function (value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    return 'Risk: ' + context.parsed.y.toFixed(1) + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Department Chart
+        const deptData = {{ dept_retention| safe }};
+        if (deptData && deptData.length > 0) {
+            new Chart(document.getElementById('deptChart'), {
+                type: 'bar',
+                data: {
+                    labels: deptData.map(d => d.department),
+                    datasets: [{
+                        label: 'Avg Risk',
+                        data: deptData.map(d => d.avg_risk * 100),
+                        backgroundColor: 'rgba(244, 67, 54, 0.8)',
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function (value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>
